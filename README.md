@@ -1,6 +1,6 @@
 I’ve always loved the alert system from Doom RPG (J2ME), so I decided to build it myself. Sometimes you just miss the fact that you picked something up (and text messages take up too much space), or you don't notice getting hit by a projectile or hitscan. That’s where this mod comes in super handy.
 
-Here is a mod showcase video on my YouTube channel: https://www.youtube.com/watch?v=MWCuId_VmQA
+[Here is a mod showcase video on my YouTube channel.](https://www.youtube.com/watch?v=MWCuId_VmQA)
 
 In the settings menu, you can customize the border colors for pickups and damage, as well as the border width and display time.
 

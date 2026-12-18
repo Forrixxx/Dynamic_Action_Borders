@@ -1,0 +1,154 @@
+// ==========================================
+// MADE BY FORRIXXX
+// ==========================================
+
+version "4.10"
+
+class DynamicActionBordersHandler : EventHandler
+{
+    int itemTimer;
+    int damageTimer;
+	
+    int lastHealth[MAXPLAYERS];
+    int lastArmor[MAXPLAYERS];
+    int lastInvCount[MAXPLAYERS];
+    bool initialized[MAXPLAYERS];
+
+    int GetPlayerArmor(Actor mo)
+    {
+        if (!mo) return 0;
+        let armor = BasicArmor(mo.FindInventory("BasicArmor"));
+        if (armor) return armor.Amount;
+        return 0;
+    }
+
+    int GetInventoryCount(Actor mo)
+    {
+        if (!mo) return 0;
+        int count = 0;
+        for (let item = mo.Inv; item != null; item = item.Inv)
+        {
+            count += item.Amount;
+        }
+        return count;
+    }
+	
+    override void WorldThingDamaged(WorldEvent e)
+    {
+        if (e.Thing && e.Thing.Player)
+        {
+            int pNum = e.Thing.PlayerNumber();
+            if (pNum >= 0 && pNum < MAXPLAYERS && playeringame[pNum])
+            {
+                CVar dmgTimeCVar = CVar.GetCVar("dab_dmg_time", players[pNum]);
+				
+                if (dmgTimeCVar)
+                {
+                    int maxTime = dmgTimeCVar.GetInt();
+                    damageTimer = Clamp(e.Damage * 3, int(maxTime * 0.4), maxTime);
+                }
+                else
+                {
+                    damageTimer = Clamp(e.Damage * 3, 18, 45);
+                }
+            }
+        }
+    }
+
+    override void WorldTick()
+    {
+        if (itemTimer > 0) itemTimer--;
+        if (damageTimer > 0) damageTimer--;
+
+        for (int i = 0; i < MAXPLAYERS; i++)
+        {
+            if (playeringame[i] && players[i].mo)
+            {
+                let playerObj = players[i].mo;
+                int currentHealth = playerObj.Health;
+                int currentArmor = GetPlayerArmor(playerObj);
+                int currentInvCount = GetInventoryCount(playerObj);
+				
+                if (!initialized[i])
+                {
+                    lastHealth[i] = currentHealth;
+                    lastArmor[i] = currentArmor;
+                    lastInvCount[i] = currentInvCount;
+                    initialized[i] = true;
+                    continue;
+                }
+				
+                if (currentHealth > lastHealth[i] || currentArmor > lastArmor[i] || currentInvCount > lastInvCount[i])
+                {
+                    CVar itemTimeCVar = CVar.GetCVar("dab_item_time", players[i]);
+                    if (itemTimeCVar)
+                    {
+                        itemTimer = itemTimeCVar.GetInt();
+                    }
+                    else
+                    {
+                        itemTimer = 16;
+                    }
+                }
+
+                lastHealth[i] = currentHealth;
+                lastArmor[i] = currentArmor;
+                lastInvCount[i] = currentInvCount;
+            }
+        }
+    }
+	
+    override void RenderOverlay(RenderEvent e)
+    {
+        if (itemTimer <= 0 && damageTimer <= 0) return;
+
+        let localPlayer = players[consoleplayer];
+        if (!localPlayer || !playeringame[consoleplayer]) return;
+
+        int w = Screen.GetWidth();
+        int h = Screen.GetHeight();
+        
+        int thickness = 8;
+        CVar thickCVar = CVar.GetCVar("dab_thick", localPlayer);
+        if (thickCVar) thickness = thickCVar.GetInt();
+
+        Color frameColor = Color(0, 0, 0, 0);
+		
+        if (damageTimer > 0)
+        {
+            CVar maxTimeCVar = CVar.GetCVar("dab_dmg_time", localPlayer);
+            int maxTime = maxTimeCVar ? maxTimeCVar.GetInt() : 30;
+            double alpha = Min(damageTimer / (maxTime * 0.66), 1.0);
+            
+            int r = CVar.GetCVar("dab_dmg_r", localPlayer).GetInt();
+            int g = CVar.GetCVar("dab_dmg_g", localPlayer).GetInt();
+            int b = CVar.GetCVar("dab_dmg_b", localPlayer).GetInt();
+            
+            frameColor = Color(int(alpha * 255), r, g, b);
+        }
+        else if (itemTimer > 0)
+        {
+            CVar maxTimeCVar = CVar.GetCVar("dab_item_time", localPlayer);
+            int maxTime = maxTimeCVar ? maxTimeCVar.GetInt() : 16;
+            double alpha = Min(itemTimer / (maxTime * 0.75), 1.0);
+            
+            int r = CVar.GetCVar("dab_item_r", localPlayer).GetInt();
+            int g = CVar.GetCVar("dab_item_g", localPlayer).GetInt();
+            int b = CVar.GetCVar("dab_item_b", localPlayer).GetInt();
+            
+            frameColor = Color(int(alpha * 220), r, g, b);
+        }
+	
+        for (int i = 0; i < thickness; i++)
+        {
+            Screen.DrawLine(i, i, w - 1 - i, i, frameColor);
+            Screen.DrawLine(w - i, i, w - i, h - i, frameColor);
+            Screen.DrawLine(w - i, h - i, i, h - i, frameColor);
+            Screen.DrawLine(i, h - 1 - i, i, i, frameColor);
+        }
+    }
+}
+
+// ==========================================
+// MADE BY FORRIXXX
+// ==========================================

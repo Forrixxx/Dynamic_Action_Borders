@@ -1,0 +1,15 @@
+// ==========================================
+// MADE BY FORRIXXX
+// ==========================================
+
+user int dab_thick = 8;
+
+user int dab_item_r = 255;
+user int dab_item_g = 255;
+user int dab_item_b = 255;
+user int dab_item_time = 16;
+
+user int dab_dmg_r = 255;
+user int dab_dmg_g = 0;
+user int dab_dmg_b = 0;
+user int dab_dmg_time = 24;

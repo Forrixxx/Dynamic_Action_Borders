@@ -1,0 +1,34 @@
+// ==========================================
+// MADE BY FORRIXXX
+// ==========================================
+
+OptionMenu "DABSettingsMenu"
+{
+    Title "Dynamic Action Borders Settings"
+    
+    StaticText "Global Settings"
+    Slider "Frame Thickness: ", "dab_thick", 1, 32, 1
+    
+    StaticText ""
+    StaticText "Item Pickup Frame"
+    Slider "Color: Red", "dab_item_r", 0, 255, 5
+    Slider "Color: Green", "dab_item_g", 0, 255, 5
+    Slider "Color: Blue", "dab_item_b", 0, 255, 5
+    Slider "Display Duration: ", "dab_item_time", 2, 70, 2
+    
+    StaticText ""
+    StaticText "Damage Taken Frame"
+    Slider "Color: Red", "dab_dmg_r", 0, 255, 5
+    Slider "Color: Green", "dab_dmg_g", 0, 255, 5
+    Slider "Color: Blue", "dab_dmg_b", 0, 255, 5
+    Slider "Display Duration: ", "dab_dmg_time", 2, 70, 5
+}
+
+AddOptionMenu "OptionsMenu"
+{
+    SubMenu "Dynamic Action Borders by Forrixxx", "DABSettingsMenu"
+}
+
+// ==========================================
+// MADE BY FORRIXXX
+// ==========================================
